@@ -3,8 +3,10 @@
     url: https://raw.githubusercontent.com/atuinsh/atuin/main/install.sh
     dest: /tmp/install_atuin.sh
     mode: "0755"
+  when: ansible_architecture in atuin_supported_architectures
   tags: [ atuin, shell, history ]
 - name: Atuin is installed
   ansible.builtin.command: /tmp/install_atuin.sh --non-interactive
   args: { creates: ~/.atuin/bin/atuin }
+  when: ansible_architecture in atuin_supported_architectures
   tags: [ atuin, shell, history ]

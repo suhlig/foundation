@@ -1,0 +1,4 @@
+# The upstream installer only publishes binaries for 64-bit x86 and ARM.
+atuin_supported_architectures:
+  - aarch64
+  - x86_64
