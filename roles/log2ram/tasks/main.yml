@@ -32,6 +32,14 @@
     chdir: /tmp/log2ram
   when: not log2ram_bin.stat.exists
   become: true
+# install.sh removes /var/hdd.log, but the unit's RequiresMountsFor= needs the
+# directory to exist before the first start or systemd waits forever.
+- name: log2ram disk copy directory exists
+  ansible.builtin.file:
+    path: /var/hdd.log
+    state: directory
+    mode: "0755"
+  become: true
 - name: log2ram is configured with specified size
   ansible.builtin.template:
     src: log2ram.conf.j2
