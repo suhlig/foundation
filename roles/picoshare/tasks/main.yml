@@ -29,10 +29,11 @@
   tags: [ picoshare, binary, github ]
 - name: PicoShare binary is present
   ansible.builtin.unarchive:
-    src: "https://github.com/mtlynch/picoshare/releases/download/v{{ picoshare_version }}/picoshare-v{{ picoshare_version }}-{{ ansible_system | lower }}-{{ [ansible_facts['architecture']] | map('extract', picoshare_architectures) | first }}.tar.gz"
+    src: "https://codefloe.com/mtlynch/picoshare/releases/download/v{{ picoshare_version }}/picoshare-v{{ picoshare_version }}-{{ ansible_system | lower }}-{{ [ansible_facts['architecture']] | map('extract', picoshare_architectures) | first }}.tar.gz"
     dest: "{{ picoshare_bin_dir }}"
     include: picoshare
     remote_src: true
+  register: binary_rendered
   become: true
   tags: [ picoshare, binary, github ]
 - name: PicoShare binary is owned by the picoshare user
@@ -91,7 +92,7 @@
   become_user: "{{ picoshare_user }}"
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ picoshare_user_result.uid }}"
-  when: not(service_rendered.changed) and not(secret_rendered.changed)
+  when: not(service_rendered.changed) and not(secret_rendered.changed) and not(binary_rendered.changed)
   tags: [ systemd, service, config ]
 - name: Systemd user service is enabled and restarted
   ansible.builtin.systemd:
@@ -104,5 +105,5 @@
   become_user: "{{ picoshare_user }}"
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ picoshare_user_result.uid }}"
-  when: service_rendered.changed or secret_rendered.changed
+  when: service_rendered.changed or secret_rendered.changed or binary_rendered.changed
   tags: [ systemd, service, config ]

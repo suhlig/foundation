@@ -1,6 +1,6 @@
 # PicoShare Role
 
-Installs [PicoShare](https://github.com/mtlynch/picoshare) as a systemd user service for the `picoshare` user.
+Installs [PicoShare](https://codefloe.com/mtlynch/picoshare) as a systemd user service for the `picoshare` user.
 
 ## Managing the service as root
 
