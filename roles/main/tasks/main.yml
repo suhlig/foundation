@@ -38,6 +38,7 @@
     repo: https://github.com/suhlig/dotfiles
     dest: ~/.dotfiles
   environment: { GIT_CONFIG_GLOBAL: /dev/null }
+  when: main_dotfiles | bool
   tags: [git, dotfiles]
 - name: Unwanted default dotfiles are not present
   ansible.builtin.file:
@@ -48,6 +49,7 @@
     - ~/.bashrc
     - ~/.zshrc
     - ~/.tmux.conf # override the one from suhlig.foundation.minimal
+  when: main_dotfiles | bool
   tags: [dotfiles, profile]
 - name: dotfiles are bootstrapped
   ansible.builtin.shell: ./bootstrap.zsh
@@ -56,10 +58,12 @@
     creates:
       - ~/.zsh_plugins.txt
       - ~/.zshrc
+  when: main_dotfiles | bool
   tags: [dotfiles, stow]
 - name: tmux tpm plugin is cloned and up-to-date
   ansible.builtin.git:
     repo: https://github.com/tmux-plugins/tpm
     dest: ~/.tmux/plugins/tpm
   environment: { GIT_CONFIG_GLOBAL: /dev/null }
+  when: main_dotfiles | bool
   tags: [git, dotfiles, plugin]

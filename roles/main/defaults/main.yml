@@ -1,0 +1,5 @@
+---
+# Whether to manage the suhlig/dotfiles checkout, the stow bootstrap, and the
+# tmux plugins for the Ansible user. Set false for an account that should stay
+# a plain zsh login.
+main_dotfiles: true
