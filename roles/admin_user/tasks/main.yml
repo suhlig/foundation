@@ -1,0 +1,53 @@
+---
+# Provision an interactive admin OS account: zsh login, membership in sudo and
+# any extra groups, passwordless sudo, and the authorized SSH keys from
+# admin_user_authorized_keys and/or the admin_user_github_user keys URL. The
+# account's password is locked; assign one later if interactive password login
+# is wanted.
+- name: zsh is installed
+  ansible.builtin.package:
+    name: zsh
+    state: present
+  become: true
+
+- name: The admin user "{{ admin_user_name }}" exists
+  ansible.builtin.user:
+    name: "{{ admin_user_name }}"
+    comment: "{{ admin_user_comment }}"
+    shell: "{{ admin_user_shell }}"
+    groups: "{{ admin_user_groups }}"
+    append: true
+    create_home: true
+    password_lock: true
+    state: present
+  become: true
+
+- name: The admin user "{{ admin_user_name }}" has passwordless sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ admin_user_name }}"
+    content: "{{ admin_user_name }} ALL=(ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  become: true
+
+- name: The admin user "{{ admin_user_name }}" has its SSH keys authorized
+  ansible.posix.authorized_key:
+    user: "{{ admin_user_name }}"
+    path: "/home/{{ admin_user_name }}/.ssh/authorized_keys"
+    key: "{{ item }}"
+    state: present
+    manage_dir: true
+  loop: "{{ admin_user_authorized_keys }}"
+  become: true
+
+- name: The admin user "{{ admin_user_name }}" accepts the GitHub keys of "{{ admin_user_github_user }}"
+  ansible.posix.authorized_key:
+    user: "{{ admin_user_name }}"
+    path: "/home/{{ admin_user_name }}/.ssh/authorized_keys"
+    key: "https://github.com/{{ admin_user_github_user }}.keys"
+    state: present
+    manage_dir: true
+  when: admin_user_github_user | length > 0
+  become: true
